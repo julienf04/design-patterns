@@ -1,0 +1,178 @@
+@startuml Example of Mediator
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We're programming a smart fridge. This smart fridge has
+' an integrated software we can use through a panel screen
+' with some buttons and text fields.
+'
+' We have the following components:
+'
+' - Button Turn OnOff: Turn the fridge on if it's off. Turn the
+' fridge off if it's on
+'
+' - Button GetFood: Get the number of each food in the fridge.
+' If the fridge is turned off, then turn on first.
+'
+' - Button GetLiquids: Get the number of each liquid in the fridge
+' (water, soda, etc.). If the fridge is turned off, then turn on
+' first.
+'
+' - Text field ask AI: Ask an AI about the fridge itself or the
+' elements in it. The fridge has a keyboard to write the prompt.
+' If the fridge is turned off, then turn on first.
+'
+' - Button Ok: Send the request to the AI if the text field ask AI
+' contains text.
+'
+' - Button Cancel: Delete the text of the Text field ask AI.
+'
+' - Button Get the history of AI: Get the history of the questions
+' asked the AI and their answers.
+'
+' - Button Self-destruction: The fridge do a little explosion and
+' stops working forever. Yes, it's an absolutely shit, but why not?
+' If the fridge is turned off, then turn on first.
+' Before the explosion, first cancel the text field ask AI and clear
+' the history of AI.
+'
+'
+' If we analyze the dependencies between the components mentioned
+' above, we can realize they call each other a lot of times.
+' The business logic is scattered along a lot of components. It's
+' hard to maintain, because we don't know where the rules are
+' if we're looking for a specific one
+'
+' A way to solve this is by using the Mediator pattern. We centralize
+' the business logic in a simple Mediator class. This way we can
+' reuse the components too, because they're not coupled to the
+' business logic, they just work as components notifying when
+' they are interacted.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+Fridge ..|> Mediator
+Button -up-|> Component
+TextField -up-|> Component
+Mediator ..> Component
+AIHistory --> QuestionAndAnswerAI
+Fridge -right-> AIHistory
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+abstract class Component {
+    # mediator: Mediator
+
+    + Component(m: Mediator)
+    + OnInteraction()
+}
+
+class Button {
+    + Button(m: Mediator)
+    + OnInteraction()
+}
+
+class TextField {
+    - text: String
+
+    + TextField(m: Mediator)
+    + OnInteraction()
+}
+
+interface Mediator {
+    + Notify(sender: Component)
+}
+
+class Fridge {
+    - turnOnOff: Button
+    - getFood: Button
+    - getLiquids: Button
+    - askAI: TextField
+    - ok: Button
+    - cancel: Button
+    - getAIHistory: Button
+    - selfdestruction: Button
+    - aiHistory: AIHistory
+
+    + Fridge()
+    + Notify(sender: Component)
+    + ReactOnGetFood()
+    + ReactOnGetLiquids()
+    + ReactOnAskAI()
+    + ReactOnOk()
+    + ReactOnCancel()
+    + ReactOnGetAIHistory()
+    + ReactOnSelfDestruction()
+}
+
+class AIHistory {
+    - List<QuestionAndAnswerAI>
+
+    + Add(questionAndAnswerAI)
+}
+
+class QuestionAndAnswerAI {
+    - question: String
+    - answer: String
+
+    + QuestionAndAnswerAI(question, answer)
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of Mediator::Notify(
+    All business logic referred to the
+    interaction between components
+end note
+
+note left of Fridge::Fridge(
+    Create and initialize
+    the components
+end note
+
+note left of Component::OnInteraction(
+    mediator.Notify(this)
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) We can manage the lifecycle of the components or not in the
+' Mediator concrete class. In this example, I decided to manage
+' the lifecycle in it.
+'
+' 2) Mediator pattern can become to a God class code smell.
+' We need to decide when to use and where. It's a good pattern
+' for some scenarios, but it can be an absolutely bad design
+' for other scenarios. I don't recommend using this pattern a lot
+' because that risk. But if the scenario is good, you can use
+' it of course. It basically centralizes the interactions
+' between objets, so a "big" part of the business logic is
+' in one place (especially the ifs conditions and those things).
+
+
+@enduml

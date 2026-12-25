@@ -1,0 +1,98 @@
+@startuml Example of Proxy
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' You're designing an app that has a Product service. This service
+' provides some functionality. One of the functionalities is to get
+' all the products.
+' You want to log when someone request the products
+' to gain more traceability/observability, so your system is "better"
+' according to the ISO 25010 standard.
+'
+' But your product shouldn't do that, as it would violate the
+' Single Responsibility principle of the SOLID principles,
+' since it would then be responsible for managing the products
+' and logging.
+'
+' So a good way to solve it is by using the Proxy design pattern, so
+' you can log in the proxy and delegates the request to the real
+' Product service.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+ProductService ..|> IProductService
+ProductServiceLoggingProxy ..|> IProductService
+ProductServiceLoggingProxy --> ProductService
+IProductService --> Product
+Client -right-> IProductService
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+interface IProductService {
+    + GetAllProducts(): Product[]
+}
+
+class ProductService {
+    + GetAllProducts(): Product[]
+}
+
+class ProductServiceLoggingProxy {
+    - realProductService: ProductService
+
+    + GetAllProducts(): Product[]
+}
+
+class Product {
+    ...
+}
+
+class Client
+hide Client members
+hide Client circle
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of ProductServiceLoggingProxy::GetAllProducts(
+    log("Before GetAllProducts()")
+    Product[] p = realProductService.GetAllProducts()
+    log("After GetAllProducts()")
+    return p
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) The ProductServiceLogginProxy might have a reference to the
+' IProductService instead of the concrete ProductService if you
+' need a more generalized design.
+'
+' 2) Proxy is a very useful pattern. It has a lot of use cases.
+' This example is just one of those. You can investigate more.
+'
+
+
+@enduml

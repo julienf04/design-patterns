@@ -1,0 +1,128 @@
+@startuml Example of Facade
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' You're creating an app. For now, it doesn't matter what the app does.
+' The important thing is that you need to use decided to use
+' a 3rd-party library. It is a very complex and reliable library
+' that performs physical calculations.
+' But you only need some features for your app and you think it's
+' better to uncouple the library from your domain.
+' So you think it's a good idea to use the Facade Design Pattern
+' to make a simple interface that meets your needs
+' from a complex library.
+'
+' The only feature you need is:
+' - Calculate the final position of a 2D object following a
+' parabolic trajectory. The result will be calculated based on
+' the initial position (2D vector); the initial velocity (2D vector);
+' and where the floor is (the height, a decimal value).
+'
+' The feature will always use the Earth's gravity.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+Physics -right-> physicsSubsystem
+Client -right-> Physics
+Physics .up.> Vector2D
+
+
+
+package physicsSubsystem {
+
+    !$physicsSubsystemClasses = ["Class1", "Class2", "Class3", "Class4", "Class5", "Class6"]
+
+    !foreach $c1 in $physicsSubsystemClasses
+      !foreach $c2 in $physicsSubsystemClasses
+        !if ($c1 != $c2)
+          "$c1" -- "$c2"
+        !endif
+      !endfor
+    !endfor
+}
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+class Vector2D {
+    - X: Double
+    - Y: Double
+}
+
+class Physics {
+    - linksToAnySubsystemObjects
+    - ...
+
+    + CalcualteEndPosition(initPosition, initVelocity, floorHeight): Vector2D
+}
+
+class Client
+hide Client members
+hide Client circle
+
+
+package physicsSubsystem {
+    class Class1 <<PhysicsSubsystem>>
+    class Class2 <<PhysicsSubsystem>>
+    class Class3 <<PhysicsSubsystem>>
+    class Class4 <<PhysicsSubsystem>>
+    class Class5 <<PhysicsSubsystem>>
+    class Class6 <<PhysicsSubsystem>>
+
+    hide <<PhysicsSubsystem>> members
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note top of physicsSubsystem
+    It's too complex.
+    The client doesn't care about the subsystem.
+    The client only needs a few features.
+    The client needs something simple and quick, not a world of possibilities
+    (In this example, of course)
+end note
+
+note bottom of Physics
+    It simplifies a too complex subsystem.
+    Decouples the subsystem from the client.
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) The 3rd-party library is called subsystem in this example. This
+' is because it's more generalizable to more examples and the design
+' pattern theory. The pattern can simplify the interface of any
+' subsystem, not only a library.
+'
+' 2) The method CalculateEndPosition is too large, but it works to
+' show the pattern. In a real-world scenario, the diagram is
+' probably not the right place to provide so much detail.
+' It'd be better to include only the most important info
+' in the diagram, and the details in a separate document.
+
+
+@enduml

@@ -1,0 +1,93 @@
+@startuml Example of Factory Method
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We want to create a Minecraft Mod.
+' In this Mod, we want to create a new biome.
+' Each biome can be generated with only one of the following blocks:
+' - Grass block
+' - Stone block
+' - Plank block
+'
+' Each block has to be rendered.
+' We want an easy way to generate the blocks using the same interface.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+GrassBlock .up.|> Block
+StoneBlock .up.|> Block
+PlankBlock .up.|> Block
+
+BiomeGeneratorGrass ..|> BiomeGenerator
+BiomeGeneratorStone ..|> BiomeGenerator
+BiomeGeneratorPlank ..|> BiomeGenerator
+
+BiomeGenerator ..> Block
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+interface Block {
+    + Render()
+}
+
+class GrassBlock {
+    + Render()
+}
+
+class StoneBlock {
+    + Render()
+}
+
+class PlankBlock {
+    + Render()
+}
+
+
+interface BiomeGenerator {
+    + Generate(): Block
+}
+
+class BiomeGeneratorGrass {
+    + Generate(): Block
+}
+
+class BiomeGeneratorStone {
+    + Generate(): Block
+}
+
+class BiomeGeneratorPlank {
+    + Generate(): Block
+}
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' We can add some behaviour in the BiomeGenerator (the factory)
+' before or after the instantiation of the specialized block.
+' If we want to do that, we can replace the interface with
+' an abstract class. It's the same, but adding some behaviour
+' in the abstract class, something we can't do with the interface.
+
+
+@enduml

@@ -1,0 +1,157 @@
+@startuml Example of Abstract Factory Method
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We want to create a website where you can buy clothes.
+' We have the following types of clothing according to style:
+' - Modern
+' - Cowboy
+' - Aesthetic
+'
+' Also, we have the following clothing items available in all
+' styles. Each cloth can be bought:
+' - T-shirt
+' - Pants
+' - Sneaker
+'
+' We have branches that only sell cloths of one style:
+' - Modern branches
+' - Cowboy branches
+' - Aesthetic branches
+'
+' We want to provide a clean way to instantiate the right
+' cloth style depending on the branch, but using the same interface.
+' Using the Abstract Factory Method might be a good idea, because
+' we want to create a lot of objects based on a lot of types.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+ModernBranch ..|> Branch
+CowboyBranch ..|> Branch
+AestheticBranch ..|> Branch
+
+ModernTshirt .up.|> Tshirt
+CowboyTshirt .up.|> Tshirt
+AestheticTshirt .up.|> Tshirt
+
+ModernPants .up.|> Pants
+CowboyPants .up.|> Pants
+AestheticPants .up.|> Pants
+
+ModernSneaker .up.|> Sneaker
+CowboySneaker .up.|> Sneaker
+AestheticSneaker .up.|> Sneaker
+
+Branch ..> Tshirt
+Branch ..> Pants
+Branch ..> Sneaker
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+interface Branch {
+    + AddNewTshirt(): Tshirt
+    + AddNewPants(): Pants
+    + AddNewSneaker(): Sneaker
+}
+
+class ModernBranch {
+    + AddNewTshirt(): Tshirt
+    + AddNewPants(): Pants
+    + AddNewSneaker(): Sneaker
+}
+
+class CowboyBranch {
+    + AddNewTshirt(): Tshirt
+    + AddNewPants(): Pants
+    + AddNewSneaker(): Sneaker
+}
+
+class AestheticBranch {
+    + AddNewTshirt(): Tshirt
+    + AddNewPants(): Pants
+    + AddNewSneaker(): Sneaker
+}
+
+
+interface Tshirt {
+    + Buy()
+}
+
+class ModernTshirt {
+    + Buy()
+}
+
+class CowboyTshirt {
+    + Buy()
+}
+
+class AestheticTshirt {
+    + Buy()
+}
+
+
+interface Pants {
+    + Buy()
+}
+
+class ModernPants {
+    + Buy()
+}
+
+class CowboyPants {
+    + Buy()
+}
+
+class AestheticPants {
+    + Buy()
+}
+
+
+interface Sneaker {
+    + Buy()
+}
+
+class ModernSneaker {
+    + Buy()
+}
+
+class CowboySneaker {
+    + Buy()
+}
+
+class AestheticSneaker {
+    + Buy()
+}
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' We can add some behaviour in the Branch (the abstract factory)
+' before or after the instantiation of the specialized cloths.
+' If we want to do that, we can replace the interface with
+' an abstract class. It's the same, but adding some behaviour
+' in the abstract class, something we can't do with the interface.
+
+
+@enduml

@@ -1,0 +1,168 @@
+@startuml Example of Flyweight
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' You're programming a 2D game. A lot of explosions are spawned
+' in this game, A LOT!!! Explosions have:
+' - The position (Vector2)
+' - The color (Color)
+' - The texture (Texture)
+' - The animation (Animation)
+'
+' A explosion can be spawned in any moment and place.
+'
+' You decide to program a simple Explosion class with the attributes
+' (we'll call them "state") and a method Draw to draw the object
+' in the screen.
+'
+' You build your game and play it. After a few minutes, it crashed.
+' + Oh my fucking god! What happened!!???!?
+' You realize that the reason of the crash is that the RAM ran out
+' due to the number of explosions.
+'
+' So you decide to use the Flyweight pattern to save a lot of RAM,
+' preventing the game from crashing.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+Explosion --> ExplosionFlyweight
+Explosion -right-> ExplosionFactory
+ExplosionFactory --> ExplosionFlyweight
+Explosion -up-> Vector2D
+Explosion -up-> Color
+Explosion ..> Texture
+Explosion ..> Animation
+ExplosionFlyweight -up-> Texture
+ExplosionFlyweight -up-> Animation
+ExplosionFactory ..> Texture
+ExplosionFactory ..> Animation
+Client ---> Explosion
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+class ExplosionFlyweight {
+    - texture: Texture
+    - animation: Animation
+
+    + ExplosionFlyweight(texture, animation)
+    + Draw(position, color)
+}
+
+class Explosion {
+    - position: Vector2D
+    - color: Color
+    - flyweight: ExplosionFlyweight
+
+    + Explosion(texture, animation, position, color)
+    + Draw()
+}
+
+class ExplosionFactory {
+    - static flyweights: List<ExplosionFlyweight>
+
+    + static GetFlyweight(texture, animation): ExplosionFlyweight
+}
+
+class Vector2D {
+    - x
+    - y
+}
+
+class Color {
+    - r
+    - g
+    - b
+    - a
+}
+
+class Texture {
+    ...
+}
+
+class Animation {
+    ...
+}
+
+class Client
+hide Client members
+hide Client circle
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note right of ExplosionFactory::GetFlyweight(
+    Check if the texture and color are
+    already present in a flyweight.
+    - If they are, return that flyweight.
+    - If not, instantiate a new one.
+end note
+
+note left of Explosion::Explosion(
+    this.position = position
+    this.color = color
+    this.flyweight = ExplosionFactory.GetFlyweight(texture, animation)
+end note
+
+note left of Explosion::Draw(
+    flyweight.Draw(position, color)
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) The Explosion entity is divided into:
+' - The intrinsic state (the common data across many explosions).
+' The ExplosionFlyweight.
+' - The extrinsic state (the unique data of each object).
+' The Explosion.
+'
+' You decided that the intrinsic state consists of
+' texture and animation. This is based on the requirements
+' and your analysis of what's using the most RAM.
+' The intrinsic and extrinsic state fields could be different
+' in another scenario.
+'
+'
+' 2) The ExplosionFlyweight objects need to be immutable. This is
+' because many Explosion objects are referencing them. So, if just
+' one Explosion object want to change a ExplosionFlyweight, all
+' objects that are referencing it will note the change, even if
+' they do not want to.
+'
+' 3) You can see in the diagram that the intrinsic state
+' is associated with many classes, because it needs to be
+' stored and referenced in many places in order to assemble
+' the final state of the object.
+' On the other hand, the extrinsic state is only associated with
+' just one object, Because that's the unique data for each object.
+' These are data that are not or rarely repeated.
+'
+' 4) The disadvantage is that the system becomes more complex
+' (as you can see in the diagram, many arrows),
+' so this pattern should only be applied when we need to save RAM.
+
+
+@enduml

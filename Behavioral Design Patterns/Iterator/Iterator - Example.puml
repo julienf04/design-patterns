@@ -1,0 +1,128 @@
+@startuml Example of Iterator
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We have a system that needs to save elements in a data structures.
+' Imagine that the language we're using doesn't provide the
+' data structures we need.
+' We need the following data structures:
+' - A List
+' - A File (as a persistence data structure)
+'
+' We need a way to traverse the collections, no matter what it is,
+' and we could even want to traverse the same collection in different
+' places the same time. And also traverse the same collection with
+' different traversal algorithms.
+'
+' A good way to do that is by using the iterator design pattern.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+List ..|> Collection
+File ..|> Collection
+ListIterator ..|> Iterator
+FileIterator ..|> Iterator
+Collection .right.> Iterator
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+interface Collection<T> {
+    + CreateIterator(): Iterator
+}
+
+class List<T> {
+    ...
+
+    + CreateIterator(): Iterator
+    + Length(): int
+    + GetElementAt(): T
+    + Add()
+    + Remove(): boolean
+    + RemoveAt(): T
+}
+
+class File<String> {
+    ...
+
+    + File(name)
+    + File(name, path)
+    + CreateIterator(): Iterator
+    + Write(): Boolean
+    + WriteLine(): Boolean
+    + Delete(): Boolean
+    + Length(): int
+    + GetAt(line: int): String
+}
+
+interface Iterator<T> {
+    + HasMore(): Boolean
+    + GetNext(): T
+    + Foreach(action: Consumer<T>)
+    + Reset()
+}
+
+class ListIterator<T> {
+    ...
+
+    + ListIterator(l: List)
+    + HasMore(): Boolean
+    + GetNext(): T
+    + Foreach(action: Consumer<T>)
+    + Reset()
+}
+
+class FileIterator<String> {
+    ...
+
+    + FileIterator(f: File)
+    + HasMore(): Boolean
+    + GetNext(): T
+    + Foreach(action: Consumer<T>)
+    + Reset()
+}
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) I thought to add a Database as a concrete collection,
+' but it's usually more complex, so I omitted it.
+' I also thought in a Graph, but it's tedious, and implementing
+' data structure algorithms are not the full point of the pattern.
+'
+' 2) The collections are usually in every programming language by
+' default, but now you know how they are implementing.
+'
+' 3) The pattern is not limited to just these collections. It
+' can be applied to every thing that has many elements, no matter
+' where they are and what it is. We can even apply the pattern
+' via internet requesting elements by chunks.
+'
+' 4) The iterator interface could have more methods if needed.
+'
+' 5) I didn't implement the full real algorithms for the collections,
+' because that's not the point and it's tedious. Anyway, I implement
+' them in a simple way.
+
+
+@enduml

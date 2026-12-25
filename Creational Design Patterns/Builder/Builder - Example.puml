@@ -1,0 +1,99 @@
+@startuml Example of Builder
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We need to create a computer. A computer has the following
+' possible parameters:
+' - Amount of RAM (it can be any integer number, in GB)
+' - builder.Resolution (it can be any resolution AxB, for example 1920x1080)
+' - builder.Processor (any of some defined processors)
+' - Storage (it can be any integer number, in GB)
+'
+' A computer can be turned on, turned off and used.
+'
+'
+' It looks like a complex object, it has a lot of parameters,
+' so maybe it's a good moment to use the Builder Design Pattern.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+Computer --> Resolution
+Computer --> Processor
+ComputerBuilder --> Computer
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+class Computer {
+    - RAM: Integer
+    - resolution: Resolution
+    - processor: Processor
+    - storage: Integer
+
+    + TurnOn()
+    + TurnOff()
+    + Use()
+}
+
+class Resolution {
+    - width: Integer
+    - height: Integer
+
+    + GetWidth(): Integer
+    + GetHeight(): Integer
+    + SetWidth(Integer)
+    + SetHeight(Integer)
+}
+
+class Processor {
+
+}
+
+class ComputerBuilder {
+    - computer: Computer
+    + Reset()
+    + BuildRAM(Integer)
+    + BuildResolution(Resolution)
+    + BuildProcessor(Processor)
+    + BuildStorage(Integer)
+    + GetResult(): Computer
+}
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' It's a simplification of the full Builder Design Pattern,
+' because that's all we needed.
+' If it's more complex, we may create a builder.ComputerBuilder interface,
+' and create concrete implementations if we have 2 or more.
+'
+' Additionally, we may create a Director class if we have some
+' frequently presets of the object. The Director has methods
+' that builds frequently presets of objects
+' (or computers in our example)
+'
+' Oh, and the builder.Processor class is empty because there's nothing
+' about it in the problem.
+
+
+@enduml

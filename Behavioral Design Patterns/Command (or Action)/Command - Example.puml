@@ -1,0 +1,157 @@
+@startuml Example of Command
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' Your creating an app. This app can control some features of your
+' house. For example, the app can turn your lights on,
+' turn them off, open doors, close doors, etc.
+'
+' In this first app approach, you need to implement the following
+' features:
+' - Turn a single light on
+' - Turn a single light off
+' - Turn all lights on
+' - Turn all lights off
+' - Open a single door
+' - Close a single door
+'
+' The GUI has buttons and shortcuts where each button/shortcut
+' does one of the actions above.
+'
+' It's advisable that the GUI be decoupled from the business logic.
+' A good way to do this is by the Command design pattern.
+' The GUI is a layer of the app,
+' the business logic is a layer of the app,
+' so the Command design pattern can be a middle layer of those
+' both layers to decouple them.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+TurnOnLightsCommand ..|> Command
+TurnOffLightsCommand ..|> Command
+OpenDoorCommand ..|> Command
+CloseDoorCommand ..|> Command
+Button -up-> Command
+Shortcut -up-> Command
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+class Button {
+    - command: Command
+
+    + Press()
+}
+
+class Shortcut {
+    - command: Command
+
+    + OnPress()
+}
+
+interface Command {
+    + Execute()
+}
+
+class TurnOnLightsCommand {
+    - lights: List<Light>
+
+    + TurnOnLightsCommand(lights)
+    + Execute()
+}
+
+class TurnOffLightsCommand {
+    - lights: List<Light>
+
+    + TurnOffLightsCommand(lights)
+    + Execute()
+}
+
+class OpenDoorCommand {
+    - door: Door
+
+    + OpenDoorCommand(door)
+    + Execute()
+}
+
+class CloseDoorCommand {
+    - door: Door
+
+    + CloseDoorCommand(door)
+    + Execute()
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of TurnOnLightsCommand::Execute(
+    foreach light in lights
+        light.TurnOn();
+end note
+
+note left of OpenDoorCommand::Execute(
+    door.Open();
+end note
+
+note left of Button::Press(
+    command.Execute()
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) I'm executing the business logic directly in the commands,
+' but in most times it can be delegated to a "Receiver" object or
+' layer. The Receiver object or layer is where the business logic
+' lives when a button or a shortcut is pressed.
+'
+' 2) I'm using the class TurnOnLightsCommand for both features
+' "Turn a single light on" and "Turn all lights on". Same
+' with the class TurnOffLightsCommand. This is because it's the
+' same logic. The only change is how many lights and which.
+' This solution has less code than doing one class for each
+' individual feature, so it has less boilerplate code,
+' which is desirable.
+' However, the other solution with one class for each individual
+' feature has some advantages and disadvantages over the
+' current solution. It's a trade-off battle.
+' We can even make a command that calls another command, as another
+' idea to solve this.
+'
+' 3) If we need to add an Undo feature, it's a little bit more
+' complicated, but not too much. We can just add another
+' command named "UndoCommand", but we might need to add other class
+' that saves the history of our app, so the UndoCommand knows
+' the state before the last/current. Also, we might need to
+' replace the Command interface with an abstract class. They are
+' just ideas, the concrete solution depends on the Requirements
+' and you.
+'
+' 4) We made the commands immutable, thus avoiding possible
+' errors arising from changing the state/attribute of a command,
+' which causes objects to avoid an unwanted change.
+
+
+@enduml

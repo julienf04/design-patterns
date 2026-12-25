@@ -1,0 +1,8 @@
+I tried to find an example to use the targeted design pattern in a right way.
+
+But, the examples given in all the patterns have multiple possible solutions,
+not only the given solution.
+
+You could solve it maybe using other pattern or even without any of them.
+
+Just to clarify ;)

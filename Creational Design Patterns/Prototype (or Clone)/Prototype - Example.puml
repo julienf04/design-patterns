@@ -1,0 +1,70 @@
+@startuml Example of Prototype
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We have a cloning machine in a 3D game. We need a mechanism
+' for cloning an exact copy of the object that enters in the
+' machine.
+' For example:
+' - A football ball enters the machine.
+' - The machine clones the ball and creates an exact copy of it
+' - The resulting is having the original ball + the new ball
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+Ball ..|> Cloneable
+Machine ..> Cloneable
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+class Machine {
+    - fieldY
+
+    + clone(cloneable): cloneable
+}
+
+interface Cloneable {
+    + clone()
+}
+
+class Ball {
+    - fieldX
+
+    + Ball(cloneable)
+    + clone(): Ball
+    + play()
+}
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' This is a simple and probably the most useful version
+' of the pattern. Otherwise, the pattern also lets you introduce
+' a class that acts like a database of common objects.
+' In this class you can save common objects, and cloning them
+' easily when you needed, instead of have the objects scattered
+' over everywhere the program
+
+
+@enduml

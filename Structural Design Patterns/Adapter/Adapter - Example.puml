@@ -1,0 +1,90 @@
+@startuml Example of Adapter
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' You're designing an app that needs to use a text-based AI,
+' and you decide to use a 3rd-party service hosted in an
+' external system.
+' This service provides you a text-based AI you can prompt it.
+' This service is ChatGPT.
+' The app tells you the latest world news.
+'
+' It would be nice to use the adapter pattern, because we uncouple
+' the 3rd-party service from our system. If we decide to change
+' the service in the future, we can do it easily by changing
+' the adapter, so the core app remains the same.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+App --> AITextBased
+ChatGPTAdapter ..|> AITextBased
+ChatGPTAdapter --> ChatGPT
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+class App {
+    - ai:  AiTextBased
+    + DoSomething()
+}
+
+interface AITextBased {
+    + Prompt(prompt: String): String
+}
+
+class ChatGPTAdapter {
+    + Prompt(prompt: String): String
+}
+
+
+class ChatGPT <<External Service>>
+hide <<External Service>> members
+hide <<External Service>> circle
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of App::DoSomething
+    String s = ai.Prompt("Some prompt");
+    // We use the provided string
+end note
+
+note right of ChatGPTAdapter::Prompt
+    We call the ChatGPT external service
+    via some communication protocol
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' This pattern is widely used in any software architecture,
+' because it uncouples very well and clean an external service
+' from the internal service.
+' This means, all data enter and leave the internal service
+' with the right format. So, the internal and external code
+' remains equal regardless the format. The only that could receive
+' changes is the adapter layer (easy to understand and clean).
+
+
+@enduml

@@ -1,0 +1,123 @@
+@startuml Example of Bridge
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' You're creating an app that is available on several platforms.
+' The app is available on Android, iOS, Windows, MacOS, and Linux.
+' The app consists of a ball that is able to bounce off the
+' edges of the screen and fall with gravity.
+' It's like a game.
+'
+' It would be very costly and exhausting to repeat the code on
+' each platform, and we want to decouple the platforms from
+' each other.
+'
+' So, a good way to solve this is by using the Bridge Design Pattern,
+' where we can make a core app where we can program the physics,
+' ball behaviour, and all we need. And we "Bridge" the core app
+' and the platform-specific code with the Bridge Pattern.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+platformIndependent.Framework o--> platformSpecific.Platform
+platformIndependent.CoreApp --> platformIndependent.Framework
+platformSpecific.Android ..|> platformSpecific.Platform
+platformSpecific.IOS ..|> platformSpecific.Platform
+platformSpecific.Windows ..|> platformSpecific.Platform
+platformSpecific.MacOS ..|> platformSpecific.Platform
+platformSpecific.Linux ..|> platformSpecific.Platform
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+package platformIndependent {
+    class CoreApp
+    hide CoreApp members
+    hide CoreApp circle
+
+    class Framework {
+        # platform: Platform
+
+        + Framework(platform)
+        + Draw()
+    }
+}
+
+
+package platformSpecific {
+    interface Platform {
+        + ClearBuffer()
+        + Render()
+    }
+
+    class Android <<Platform>> {
+        + ClearBuffer()
+        + Render()
+    }
+
+    class IOS <<Platform>> {
+        + ClearBuffer()
+        + Render()
+    }
+
+    class Windows <<Platform>> {
+        + ClearBuffer()
+        + Render()
+    }
+
+    class MacOS <<Platform>> {
+        + ClearBuffer()
+        + Render()
+    }
+
+    class Linux <<Platform>> {
+        + ClearBuffer()
+        + Render()
+    }
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+package platformIndependent {
+    note left of Framework::Draw
+        platform.ClearBuffer()
+        platform.Render()
+    end note
+
+    note left of CoreApp
+        framework.Draw()
+    end note
+}
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' This is only a way to solve the problem. We can solve
+' this same problem by using other patterns or maybe without
+' using any of them.
+
+
+@enduml

@@ -1,0 +1,166 @@
+@startuml Example of Chain of Responsibility
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' You're creating a GUI app. This app is a diagramming tool with
+' GUI capabilities.
+' You can move around an infinite blank space
+' by holding down the mouse click and moving it.
+'
+' This diagramming tool has a lot of components
+' (rectangles and stuff) that you can move
+' by dragging and dropping them holding the mouse click.
+'
+' Also, there are some components that have special behaviors.
+' For example, there's a scroll component that moves the scroll bar
+' when the mouse click is held on it.
+' Another example is a drawing component. The drawing component
+' draws based on the mouse position when the click is held.
+'
+' The components have a boolean field that enables or disables
+' their click holding behavior.
+' If it's enabled, the component can execute its behavior;
+' if it's not, it can't
+'
+' The behavior to be executed will proceed from the most specific
+' to the most general:
+'
+' #### MOST GENERAL
+'
+' - The infinite blank space (Move around it)
+' - Component (Move the component)
+' - ScrollComponent, DrawingComponent, ... (Special behavior)
+'
+' #### MOST SPECIFIC
+'
+' The infinite blank space is also a component. The infinite
+' blank space can contain as many components as the user wants.
+'
+'
+' So, as the infinite blank space is also a component, it would be
+' nice to use the Composite pattern. As the behaviors need to be
+' executed from the most specific to the most general based on
+' whether they are enabled, it would be nice to use
+' the Chain of Responsibility pattern.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+InfiniteSpaceComponent --|> ContainerComponent
+ContainerComponent --|> Component
+Component ..|> ClickHold
+ScrollComponent --|> Component
+DrawingComponent --|> Component
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+interface ClickHold {
+    + OnClickHold()
+}
+
+abstract class Component {
+    - canMove: Boolean
+    - container: ContainerComponent
+
+    + CanMove(): Boolean
+    + CanMove(can: Boolean)
+    + OnClickHold()
+}
+
+
+abstract class ContainerComponent {
+    - children: List<Component>
+
+    + OnClickHold()
+    + AddChild(c: Component)
+    + RemoveChild(c: Component)
+    + GetChildren(): List<Component>
+}
+
+class InfiniteSpaceComponent {
+    - canMoveAround: Boolean
+
+    + CanMoveAround(): Boolean
+    + CanMoveAround(can: Boolean)
+    + OnClickHold()
+}
+
+class ScrollComponent {
+    - canScroll: Boolean
+
+    + CanScroll(): Boolean
+    + CanScroll(can: Boolean)
+    + OnClickHold()
+}
+
+class DrawingComponent {
+    - canDraw: Boolean
+
+    + CanDraw(): Boolean
+    + CanDraw(can: Boolean)
+    + OnClickHold()
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of Component::OnClickHold(
+    if (CanMove())
+        // Move the component
+    else if (container != null)
+        container.OnClickHold()
+    else
+        // No one were capable of
+        // resolving the OnClickHold.
+end note
+
+note left of ScrollComponent::OnClickHold(
+    if (CanScroll())
+        // Scroll the bar
+    else
+        super::OnClickHold()
+end note
+
+note left of InfiniteSpaceComponent::OnClickHold(
+    if (CanMoveAround())
+        // Move around
+    else
+        super::OnClickHold()
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) I also used the Composite pattern because it's highly used
+' in conjunction with the Chain of Responsibility pattern.
+' However, the CoR pattern can be used in many other contexts.
+'
+' 2) The design could perhaps be improved by using the
+' template method design pattern. I didn't do it because
+' it'd be more complicated to show the target pattern
+' (Chain of Responsibility)
+
+
+@enduml

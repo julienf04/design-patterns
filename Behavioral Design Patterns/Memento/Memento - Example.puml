@@ -1,0 +1,142 @@
+@startuml Example of Memento
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' You're making a text editor. This editor has a state that represents the text
+' and its makeup (colors, size of text, etc.).
+' You have to implement a feature that allows the user to undo operations.
+' That means, roll back to the exact immediate previous state of the text.
+'
+' For example, if the user types the following:
+' 1) 'H'
+' 2) 'e'
+' 3) 'l'
+' 4) 'l'
+' 5) 'o'
+' 6) '!'
+' 7) Make the color of the text red.
+' Then the undo has to roll back from the last thing to the first.
+
+' To simplify this, all the state is simply a string that represents the text written.
+' In a real text editor, the state has a lot of more things, or even the state is
+' organized in separated classes.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+Editor .up.|> Originator
+EditorMemento .up.|> Memento
+Originator .right.> Memento
+EditorHistory o-left-> Memento
+Editor <-right-> EditorMemento
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+interface Originator {
+    + CreateMemento(): Memento
+}
+
+interface Memento {
+        + Restore()
+}
+
+class Editor {
+    - text: String
+
+    + CreateMemento(): Memento
+    + SetState(text)
+    + Write(text)
+}
+
+class EditorMemento {
+    - editor: Editor
+    - text: String
+
+    + EditorMemento(editor, text)
+    + Restore()
+}
+
+class EditorHistory {
+    - history: Stack<Memento>
+
+    + Add(memento)
+    + Undo()
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of Editor::CreateMemento(
+    return new EditorMemento(this, text)
+end note
+
+note left of Editor::SetState(
+    this.text = text
+end note
+
+note left of Editor::Write(
+    Adds text
+end note
+
+note right of EditorMemento::Restore(
+    editor.SetState(text)
+end note
+
+note right of EditorHistory::Undo(
+    history.Pop().Restore()
+end note
+
+note top of EditorHistory
+    This is the Caretaker of the Mementos
+    and history of the originator (editor)
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) Other way to implement the feature is by just saving the inverse operation
+' of the one done by the user. For example, if the user press a character at
+' an X position of the text editor, then the inverse operation is to delete
+' the character written at that position + the amount of characters written at a lower
+' position.
+' But not everything has an inverse operation, so it's not always possible to do it
+' this way.
+' The "advantage" (one decides if this is an advantage or not) of this strategy is that
+' a lower amount of memory is used.
+' The "disadvantage" ((one decides if this is a disadvantage or not)) is that sometimes
+' is more difficult to implement, and it's less feature-scalable; that means, as not
+' everything has an inverse operation, you can't always implement that inverse operation
+' strategy, and even if you can, maybe in the future you need to add more things that doesn't
+' have an inverse operation, forcing you to impement the Memento design pattern anyways, or other
+' different strategy.
+
+' 2) Mementos are immutable in this implementation, and it's usually better to do it that way
+' always. This is because the history shouldn't be changed later in time. Once the history is saved,
+' the history remains without changes. Think of it as if changing a memento in the future is like
+' changing the past, it makes no sense in most cases (otherwise there are cases where it can be useful,
+' it's all a big 'it depends').
+
+
+@enduml

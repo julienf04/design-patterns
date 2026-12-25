@@ -1,0 +1,77 @@
+@startuml Example of Singleton
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' You're designing a 3D game. In this game, there's world
+' where the game takes place. There's just one single world.
+' In this world, some animal can spawn in a specified position
+' and rotation, and they can also walk.
+' It may be convenient to make it "Singleton" as we know there
+' will be just one instance of it.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+World --> World
+Animal --> Position
+Animal --> Rotation
+World ..> Animal
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+class World {
+    - static instance: World
+
+    - World()
+    + static getInstance(): World
+
+    + SpawnAnimal(position, rotation): Animal
+}
+
+class Animal {
+    - position: Position
+    - rotation: Rotation
+
+    + SetPosition(pos)
+    + SetRotation(rot)
+    + Walk()
+}
+
+class Position {
+    - x, y, z: double
+
+    + GetX()
+    + GetY()
+    + GetZ()
+}
+
+class Rotation {
+    - w, x, y, z: double
+
+    + GetW()
+    + GetX()
+    + GetY()
+    + GetZ()
+}
+
+
+
+@enduml

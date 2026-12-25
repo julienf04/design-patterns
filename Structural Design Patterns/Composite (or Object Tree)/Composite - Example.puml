@@ -1,0 +1,203 @@
+@startuml Example of Composite
+'https://plantuml.com/class-diagram
+'https://plantuml.com/object-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' Imagine you're creating a system for the whole world. This is
+' an alert system. In this system, you need to alert certain people
+' about something. You'll alert those people through their devices
+' The supported devices are:
+' - Mobile
+' - PC
+' - Smartwatch
+'
+' The standard division of the world is:
+'
+' - The world is divided into continents.
+' - The continents are divided into countries.
+' - The countries are divided into states or provinces.
+' - The states or provinces are divided into districts.
+'
+' * The system needs to be able to have different non-standard
+' ways to separate the world, not only those mentioned above.
+'
+' You need to be able to alert people on the whole world, or just
+' some continents, or just some countries, or just some
+' states/provinces, or just some districts, or just some
+' non-standard separation.
+'
+' This problem creates a hierarchy, so maybe the Composite Pattern
+' can help.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' CLASSES ASSOCIATIONS
+' -------------------------------------------
+
+package classDiagram {
+    Alertable ..> Alert
+    Partition ..|> Alertable
+    Mobile ..|> Alertable
+    PC ..|> Alertable
+    Smartwatch ..|> Alertable
+}
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+package classDiagram {
+    class Alert {
+        - message: String
+        - time: LocalDateTime
+        - ...
+    }
+
+    interface Alertable {
+        + TriggerAlert(alert: Alert)
+    }
+
+    class Partition {
+        - children: List<Alertable>
+        - name: String
+
+        + Add(a: Alertable)
+        + Remove(a: Alertable)
+        + GetChildren(): List<Alertable>
+        + TriggerAlert(alert: Alert)
+    }
+
+    class Mobile {
+        + TriggerAlert(a: Alert)
+    }
+
+    class PC {
+        + TriggerAlert(a: Alert)
+    }
+
+    class Smartwatch {
+        + TriggerAlert(a: Alert)
+    }
+}
+
+
+' -------------------------------------------
+' OBJECTS + ASSOCIATIONS
+' -------------------------------------------
+
+package objectDiagram {
+    object "world : Partition" {
+        children = [America, continent2, continentN]
+        name = "World"
+    }
+
+    object "America : Partition" {
+        children = [Argentina, country2, countryN]
+        name = "America"
+    }
+
+    object "continent2 : Partition" {
+        ...
+    }
+
+    object "continentN : Partition" {
+        ...
+    }
+
+    object "Argentina : Partition" {
+        children = [Buenos_Aires, district2, districtN]
+        name = "Argentina"
+    }
+
+    object "country2 : Partition" {
+         ...
+    }
+
+    object "countryN : Partition" {
+         ...
+    }
+
+    object "Buenos_Aires : Partition" {
+        children = [device1, device2, device3, device4, deviceN]
+        name = "Buenos Aires"
+    }
+
+    object "district2 : Partition" {
+        ...
+    }
+
+    object "districtN : Partition" {
+        ...
+    }
+
+    object "device1 : Mobile"
+    object "device2 : PC"
+    object "device3 : Smartwatch"
+    object "device4 : Smartwatch"
+    object "deviceN"
+
+}
+
+
+package objectDiagram {
+    "world : Partition" --> "America : Partition"
+    "world : Partition" --> "continent2 : Partition"
+    "world : Partition" --> "continentN : Partition"
+    "America : Partition" --> "Argentina : Partition"
+    "America : Partition" --> "country2 : Partition"
+    "America : Partition" --> "countryN : Partition"
+    "Argentina : Partition" --> "Buenos_Aires : Partition"
+    "Argentina : Partition" --> "district2 : Partition"
+    "Argentina : Partition" --> "districtN : Partition"
+    "Buenos_Aires : Partition" --> "device1 : Mobile"
+    "Buenos_Aires : Partition" --> "device2 : PC"
+    "Buenos_Aires : Partition" --> "device3 : Smartwatch"
+    "Buenos_Aires : Partition" --> "device4 : Smartwatch"
+    "Buenos_Aires : Partition" --> "deviceN"
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+package classDiagram {
+    note right of Partition::TriggerAlert
+        foreach c in children
+            c.TriggerAlert(alert)
+    end note
+}
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' A real problem like this would probably be harder to solve, but
+' this is just a simplification for the purpose of demonstrating
+' the Composite Pattern. However, no matter how difficult this
+' problem is, using this design pattern may still be an excellent
+' option.
+'
+' In this design, we can add more or different partitions
+' of the world in runtime if we need it. We're not limited to
+' a static structure and separation of the world.
+' For example, we can divide the world in sections that doesn't
+' fit the standard separation by continents.
+
+
+@enduml

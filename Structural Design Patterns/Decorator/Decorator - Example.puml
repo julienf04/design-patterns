@@ -1,0 +1,124 @@
+@startuml Example of Decorator
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' Imagine you want to create a game. In this game, you have
+' a bed where your main character can sleep.
+'
+' Also, you can buy upgrades for the initial bed to enhance it:
+' - The bed now regulates your character's temperature while they sleep.
+' - The bed now massages your character while they sleep.
+' - The bed now perfumes your character while they sleep,
+' leaving them with a lovely scent.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+Sleepable ..> Character
+Bed ..|> Sleepable
+BedDecoratorBase ..|> Sleepable
+BedTemperatureDecorator --|> BedDecoratorBase
+BedMassagesDecorator --|> BedDecoratorBase
+BedPerfumeDecorator --|> BedDecoratorBase
+Client -left-> Sleepable
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+class Character {
+    - name: String
+}
+
+interface Sleepable {
+    + Sleep(c: Character)
+}
+
+class Bed {
+    + Sleep(c: Character);
+}
+
+abstract class BedDecoratorBase {
+    - wrappee: Sleepable
+
+    + BedDecoratorBase(s: Sleepable)
+    + Sleep(c: Character)
+}
+
+class BedTemperatureDecorator {
+    + Sleep(c: Character)
+    + RegulateTemperature(c: Character)
+}
+
+class BedMassagesDecorator {
+    + Sleep(c: Character)
+    + Massage(c: Character)
+}
+
+class BedPerfumeDecorator {
+    + Sleep(c: Character)
+    + Perfume(c: Character)
+}
+
+class Client
+hide Client circle
+hide Client members
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of BedDecoratorBase::BedDecoratorBase(
+    wrappee = s
+end note
+
+note left of BedDecoratorBase::Sleep(
+    wrappee.Sleep(c)
+end note
+
+note left of BedTemperatureDecorator::Sleep(
+    super::Sleep(c)
+    RegulateTemperature(c)
+end note
+
+note right of Client
+    // In some part:
+    Sleepable s = new Bed()
+    if (temperature) then
+        s = new BedTemperatureDecorator(s)
+    if (perfume) then
+        s = new BedPerfumeDecorator(s)
+end note
+
+note bottom of Client
+    // In some other part:
+    s.Sleep(character)
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' The client takes the responsibility to instantiate
+' the needed decorators for the initial bed.
+
+
+@enduml
