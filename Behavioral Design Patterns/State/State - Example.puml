@@ -1,0 +1,204 @@
+@startuml Example of State
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We're programming a music player. This music player has
+' three possible states:
+'
+' - Stopped: The player isn't playing any music.
+'
+' - Playing: The player is currently playing music.
+'
+' - Paused: The player has paused the current music.
+'
+' The user can interact with the player through three buttons:
+'
+' - Play: Start playing music if the player is stopped,
+'   or resume playing if the player is paused.
+'
+' - Pause: Pause the music if the player is playing.
+'
+' - Stop: Stop the music, regardless of whether it's playing
+'   or paused.
+'
+' We also need to consider some invalid or repeated operations:
+'
+' - Playing an already playing player does nothing.
+' - Pausing an already paused player does nothing.
+' - Pausing a stopped player does nothing.
+' - Stopping an already stopped player does nothing.
+'
+'
+' If we implement all this behavior directly inside the
+' MusicPlayer class, we would need to check its current state
+' every time one of its methods is called.
+'
+' For example, the Play method would need to check whether
+' the player is stopped, paused, or already playing, and
+' execute different logic depending on the result.
+'
+' As the number of states and operations grows, the amount
+' of conditional logic can become difficult to maintain.
+'
+' A way to solve this is by using the State pattern.
+'
+' We create a common State interface and a concrete class
+' for each possible state of the music player.
+'
+' The MusicPlayer class maintains a reference to its current
+' state. Whenever the user performs an operation, the
+' MusicPlayer delegates it to the current state.
+'
+' Each concrete state implements the behavior of the
+' available operations and decides whether the player
+' needs to transition to another state.
+'
+' This way, we encapsulate the behavior associated with
+' each state in its corresponding class, avoiding the need
+' to centralize all the conditional logic in MusicPlayer.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+MusicPlayer --> PlayerState : current state
+StoppedState ..|> PlayerState
+PlayingState ..|> PlayerState
+PausedState ..|> PlayerState
+StoppedState ..> MusicPlayer
+PlayingState ..> MusicPlayer
+PausedState ..> MusicPlayer
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+interface PlayerState {
+    + Play(player: MusicPlayer)
+    + Pause(player: MusicPlayer)
+    + Stop(player: MusicPlayer)
+}
+
+class MusicPlayer {
+    - state: PlayerState
+
+    + MusicPlayer()
+    + Play()
+    + Pause()
+    + Stop()
+    ~ SetState(state: PlayerState)
+}
+
+class StoppedState {
+    + Play(player: MusicPlayer)
+    + Pause(player: MusicPlayer)
+    + Stop(player: MusicPlayer)
+}
+
+class PlayingState {
+    + Play(player: MusicPlayer)
+    + Pause(player: MusicPlayer)
+    + Stop(player: MusicPlayer)
+}
+
+class PausedState {
+    + Play(player: MusicPlayer)
+    + Pause(player: MusicPlayer)
+    + Stop(player: MusicPlayer)
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of MusicPlayer::MusicPlayer(
+    Initialize the player in
+    the StoppedState.
+end note
+
+note left of MusicPlayer::Play(
+    state.Play(this)
+end note
+
+note left of StoppedState::Play(
+    Start playing music.
+    Change the state to PlayingState.
+end note
+
+note left of PlayingState::Pause(
+    Pause the music.
+    Change the state to PausedState.
+end note
+
+note left of PlayingState::Stop(
+    Stop the music.
+    Change the state to StoppedState.
+end note
+
+note left of PausedState::Play(
+    Resume playing music.
+    Change the state to PlayingState.
+end note
+
+note left of PausedState::Stop(
+    Stop the music.
+    Change the state to StoppedState.
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) MusicPlayer is the Context.
+' It maintains a reference to its current state and delegates
+' the operations to that state.
+'
+' PlayerState is the State interface.
+' StoppedState, PlayingState, and PausedState are the
+' Concrete States.
+'
+' 2) I'm allowing the Concrete States to change the state
+' of the MusicPlayer directly.
+' For example, when Play is called while the player is
+' stopped, StoppedState changes the MusicPlayer state
+' to PlayingState.
+'
+' This is done through the SetState method.
+'
+' 3) I'm implementing the invalid or repeated operations
+' directly in each Concrete State. For example, calling
+' Pause while the player is stopped does nothing.
+'
+' Another possible approach would be to throw exceptions,
+' but I decided to keep this example simple.
+'
+' 4) The actual music playback is mocked.
+' In a real application, each state could communicate with
+' an audio player or another component responsible for
+' playing, pausing, and stopping the music.
+'
+' 5) The Concrete State classes don't have any attributes.
+' They only define the behavior associated with each state.
+' Therefore, we could reuse the same instances instead of
+' creating new ones whenever the player changes state.
+' However, creating new instances keeps this example simple.
+
+
+@enduml

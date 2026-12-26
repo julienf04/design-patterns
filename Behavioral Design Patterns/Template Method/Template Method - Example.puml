@@ -1,0 +1,169 @@
+@startuml Example of Template Method
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We're programming a system that prepares hot beverages.
+'
+' The system must be able to prepare different beverages,
+' such as tea and coffee.
+'
+' Although these beverages have different preparation
+' details, they follow the same general preparation process:
+'
+' 1) Boil water.
+' 2) Brew the beverage.
+' 3) Pour the beverage into a cup.
+' 4) Add condiments.
+'
+' The steps that vary depending on the beverage are:
+'
+' - Brew: Tea needs to be steeped, while coffee needs to
+'   be brewed using a coffee filter.
+'
+' - Add condiments: Tea receives lemon, while coffee
+'   receives sugar and milk.
+'
+' The other steps are the same for every beverage.
+'
+'
+' If we implement the entire preparation process independently
+' in each beverage class, we would duplicate the code for
+' boiling water and pouring the beverage into a cup.
+'
+' This creates unnecessary code duplication. If we need to
+' modify a common step, we might have to modify several
+' classes.
+'
+' A way to solve this is by using the Template Method pattern.
+'
+' We create an abstract Beverage class that defines the
+' general preparation algorithm in a method named
+' PrepareBeverage.
+'
+' This method establishes the order in which the preparation
+' steps must be executed.
+'
+' The steps that are common to every beverage are implemented
+' directly in the Beverage class.
+'
+' The steps that vary are defined as abstract methods.
+' Each Concrete Class implements those methods according
+' to its specific preparation requirements.
+'
+' This way, we reuse the common preparation logic and
+' allow subclasses to customize specific steps without
+' changing the overall algorithm.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+Tea -up-|> Beverage
+Coffee -up-|> Beverage
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+abstract class Beverage {
+    + PrepareBeverage()
+    - BoilWater()
+    - PourIntoCup()
+    # {abstract} Brew()
+    # {abstract} AddCondiments()
+}
+
+class Tea {
+    # Brew()
+    # AddCondiments()
+}
+
+class Coffee {
+    # Brew()
+    # AddCondiments()
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of Beverage::PrepareBeverage(
+    BoilWater()
+    Brew()
+    PourIntoCup()
+    AddCondiments()
+end note
+
+note left of Tea::Brew(
+    Steep the tea.
+end note
+
+note left of Coffee::Brew(
+    Brew the coffee using a filter.
+end note
+
+note left of Tea::AddCondiments(
+    Add lemon.
+end note
+
+note left of Coffee::AddCondiments(
+    Add sugar and milk.
+end note
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) Beverage is the Abstract Class.
+' It defines the Template Method named PrepareBeverage,
+' which establishes the general preparation algorithm.
+'
+' Tea and Coffee are the Concrete Classes.
+' They implement the steps that vary between beverages.
+'
+' 2) PrepareBeverage is the Template Method.
+' It defines the sequence of operations that must be
+' executed to prepare a beverage.
+'
+' The Concrete Classes cannot change this sequence.
+' In the Java implementation, the method is declared final
+' to prevent subclasses from overriding it.
+'
+' 3) BoilWater and PourIntoCup are common steps.
+' They are implemented directly in the abstract class,
+' because their behavior is the same for every beverage.
+'
+' Brew and AddCondiments are abstract steps.
+' Each Concrete Class must implement them according
+' to its specific preparation requirements.
+'
+' 4) The actual beverage preparation is mocked using
+' console messages. In a real application, these methods
+' could interact with hardware or other components.
+'
+' 5) We could also introduce optional steps called Hooks.
+' A Hook is a method with a default implementation in the
+' Abstract Class that Concrete Classes can optionally override.
+' However, I decided not to include them to keep this example
+' simple and focused on the essential characteristics
+' of the Template Method pattern.
+
+
+@enduml

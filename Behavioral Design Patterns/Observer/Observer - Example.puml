@@ -1,0 +1,211 @@
+@startuml Example of Observer
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We're developing an application that can send notifications
+' to its users when certain events happen.
+'
+' We have the following notification types:
+'
+' - New Message: Notify users when they receive a new message.
+'
+' - Product Update: Notify users when there is an update
+' related to a product they're interested in.
+'
+' - Promotion: Notify users about promotions and special offers.
+'
+'
+' Users can decide which types of notifications they want
+' to receive. They can subscribe to a notification type or
+' unsubscribe from it whenever they want.
+'
+' For example:
+' - User A wants to receive notifications about new messages
+'   and promotions, but not product updates.
+' - User B wants to receive notifications about product updates
+'   only.
+'
+' The application must be able to publish notifications without
+' knowing which users are interested in them.
+'
+' If we implement this by making the application communicate
+' directly with every user, we would create unnecessary
+' dependencies. Every time we add a new user or change the
+' notification system, we might need to modify several parts
+' of the application.
+'
+' A way to solve this is by using the Observer pattern.
+'
+' We centralize the publication of notifications in a
+' NotificationCenter class. Users implement an Observer
+' interface and subscribe to the NotificationCenter.
+'
+' Whenever a notification is published, the NotificationCenter
+' notifies all its registered observers.
+'
+' Each User checks whether they have subscribed to the
+' notification type. If they have, they receive the notification.
+' Otherwise, they simply ignore it.
+'
+' This way, the NotificationCenter doesn't need to know
+' anything about the users' preferences or how notifications
+' are actually received.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+User .up.|> Observer
+NotificationCenter -up-> Observer : observers
+NotificationCenter ..> Notification : publishes
+User --> NotificationType : preferences
+User -right-> Notification : receivedNotifications
+Notification --> NotificationType : type
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+interface Observer {
+    + Update(notification: Notification)
+}
+
+class NotificationCenter {
+    - observers: List<Observer>
+
+    + NotificationCenter()
+    + Subscribe(observer: Observer)
+    + Unsubscribe(observer: Observer)
+    + Publish(notification: Notification)
+    - NotifyObservers(notification: Notification)
+}
+
+class User {
+    - name: String
+    - notificationPreferences: Set<NotificationType>
+    - receivedNotifications: List<Notification>
+
+    + User(name: String)
+    + SubscribeTo(type: NotificationType)
+    + UnsubscribeFrom(type: NotificationType)
+    + Update(notification: Notification)
+    + GetReceivedNotifications(): List<Notification>
+    - ReceiveNotification(notification: Notification)
+}
+
+class Notification {
+    - type: NotificationType
+    - title: String
+    - message: String
+
+    + Notification(type, title, message)
+    + GetType(): NotificationType
+    + GetTitle(): String
+    + GetMessage(): String
+}
+
+enum NotificationType {
+    NEW_MESSAGE
+    PRODUCT_UPDATE
+    PROMOTION
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note right of NotificationCenter::Publish(
+    Publish a notification.
+    Notify all registered observers.
+end note
+
+note right of NotificationCenter::NotifyObservers(
+    foreach observer in observers
+        observer.Update(notification)
+end note
+
+note left of User::SubscribeTo(
+    Add the notification type
+    to notificationPreferences.
+end note
+
+note left of User::UnsubscribeFrom(
+    Remove the notification type
+    from notificationPreferences.
+end note
+
+note left of User::Update(
+    if notification.type in notificationPreferences
+        ReceiveNotification(notification)
+end note
+
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) The NotificationCenter class is the Subject.
+' It maintains a list of observers and notifies them whenever
+' a notification is published.
+'
+' The Observer interface defines the Update method that every
+' observer must implement.
+'
+' The User class is a concrete Observer.
+'
+' 2) I'm notifying all registered observers whenever a
+' notification is published. Each User decides whether to
+' actually receive the notification by checking their
+' notificationPreferences.
+'
+' This means that users receive the notification event through
+' the Update method, but only receive the actual application
+' notification if they have subscribed to its type.
+'
+' Another possible implementation would be to make the
+' NotificationCenter manage subscriptions for each notification
+' type, avoiding notifying users who aren't interested.
+' However, I decided to keep the filtering responsibility
+' inside each User for this example.
+'
+' 3) There are two different subscription mechanisms:
+'
+' - NotificationCenter.Subscribe / Unsubscribe:
+'   Register or remove a User from the NotificationCenter.
+'
+' - User.SubscribeTo / UnsubscribeFrom:
+'   Decide which notification types the User wants to receive.
+'
+' A user can therefore stop receiving all notifications by
+' unregistering from the NotificationCenter, or selectively
+' disable individual notification types.
+'
+' 4) The ReceiveNotification method is mocked by storing the
+' notification and printing it to the console.
+' In a real application, this method could delegate the delivery
+' to an email, push notification, or in-app notification service.
+'
+' 5) The Notification class is immutable. Once created, its
+' notification type, title, and message cannot be changed.
+' This avoids unexpected changes to notifications after
+' they have been published.
+
+
+@enduml

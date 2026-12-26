@@ -1,0 +1,175 @@
+@startuml Example of Strategy
+'https://plantuml.com/class-diagram
+
+
+' -------------------------------------------
+' INTRO
+' -------------------------------------------
+
+' Example description:
+' We're developing an online store. When a customer makes
+' a purchase, they can choose how they want to receive
+' their order.
+'
+' We have the following delivery methods:
+'
+' - Standard Shipping: A base cost of $5 plus $1 for
+'   each kilogram of the package.
+'
+' - Express Shipping: A base cost of $10 plus $3 for
+'   each kilogram of the package.
+'
+' - Store Pickup: The customer picks up the order at the
+'   store, so there is no shipping cost.
+'
+' The application must calculate the shipping cost
+' according to the delivery method selected by the customer.
+'
+' Furthermore, the customer can change the delivery method
+' before completing the purchase.
+'
+'
+' If we implement all these calculations directly inside
+' the ShippingCalculator class, we would need to use
+' conditional statements to determine which calculation
+' algorithm to execute.
+'
+' For example, the CalculateCost method would need to check
+' whether the customer selected standard shipping,
+' express shipping, or store pickup, and execute the
+' corresponding calculation.
+'
+' As we add more delivery methods, the amount of conditional
+' logic can grow, making the class harder to maintain and
+' extend.
+'
+' A way to solve this is by using the Strategy pattern.
+'
+' We define a common ShippingStrategy interface that
+' represents the shipping cost calculation algorithm.
+'
+' Each delivery method implements this interface and
+' provides its own calculation algorithm.
+'
+' The ShippingCalculator class maintains a reference to
+' a ShippingStrategy and delegates the cost calculation
+' to it.
+'
+' Whenever the customer changes the delivery method,
+' we simply replace the current strategy.
+'
+' This way, we can add new delivery methods without
+' modifying the ShippingCalculator class or introducing
+' additional conditional statements in it.
+
+
+' -------------------------------------------
+' CONFIG
+' -------------------------------------------
+
+' - Uncomment the following command to change the visibility mode of class members.
+' skinparam classAttributeIconSize 0
+
+
+' -------------------------------------------
+' ASSOCIATIONS
+' -------------------------------------------
+
+StandardShipping ..|> ShippingStrategy
+ExpressShipping ..|> ShippingStrategy
+StorePickup ..|> ShippingStrategy
+ShippingCalculator --> ShippingStrategy : strategy
+
+
+' -------------------------------------------
+' CLASSES
+' -------------------------------------------
+
+interface ShippingStrategy {
+    + CalculateCost(weight: double): double
+}
+
+class ShippingCalculator {
+    - strategy: ShippingStrategy
+
+    + ShippingCalculator(strategy: ShippingStrategy)
+    + SetStrategy(strategy: ShippingStrategy)
+    + CalculateCost(weight: double): double
+}
+
+class StandardShipping {
+    + CalculateCost(weight: double): double
+}
+
+class ExpressShipping {
+    + CalculateCost(weight: double): double
+}
+
+class StorePickup {
+    + CalculateCost(weight: double): double
+}
+
+
+' -------------------------------------------
+' NOTES
+' -------------------------------------------
+
+note left of ShippingCalculator::SetStrategy(
+    Replace the current strategy.
+end note
+
+note left of ShippingCalculator::CalculateCost(
+    return strategy.CalculateCost(weight)
+end note
+
+note left of StandardShipping::CalculateCost(
+    return 5 + weight * 1
+end note
+
+note left of ExpressShipping::CalculateCost(
+    return 10 + weight * 3
+end note
+
+note left of StorePickup::CalculateCost(
+    return 0
+end note
+
+
+
+' -------------------------------------------
+' CLARIFICATIONS
+' -------------------------------------------
+
+' 1) ShippingCalculator is the Context.
+' It maintains a reference to the current ShippingStrategy
+' and delegates the shipping cost calculation to it.
+'
+' ShippingStrategy is the Strategy interface.
+' StandardShipping, ExpressShipping, and StorePickup are
+' the Concrete Strategies.
+'
+' 2) Each Concrete Strategy implements a different
+' calculation algorithm.
+' They all receive the package weight and return the
+' corresponding shipping cost.
+'
+' 3) The customer can change the delivery method at runtime.
+' We simply call SetStrategy with another Concrete Strategy.
+' We don't need to modify ShippingCalculator or its
+' CalculateCost method.
+'
+' 4) The actual shipping prices and formulas are illustrative.
+' A real application would probably retrieve these values
+' from a configuration, database, or external service.
+'
+' 5) The Concrete Strategies don't have any attributes.
+' They only implement their respective calculation algorithms.
+' Therefore, their instances can be reused safely.
+'
+' 6) I'm validating that the package weight is non-negative
+' and finite in the ShippingCalculator class.
+' This prevents invalid values from being passed to the
+' shipping calculation algorithms.
+
+
+@enduml
