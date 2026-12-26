@@ -19,6 +19,6 @@ The examples are intentionally kept simple and focused. The objective is not to 
 
 The emphasis is on understanding **why a particular design was chosen, how it solves the problem, and what trade-offs come with that decision**.
 
-There is rarely a single correct way to solve a software design problem. These examples represent my own design decisions and approaches, not universal rules or the only valid implementations.
+There is not a single correct way to solve a software design problem. These examples represent my own design decisions and approaches, not universal rules or the only valid implementations.
 
 Ultimately, this repository is intended as a collection of practical design references: examples to explore, understand, compare, and use as inspiration when facing similar problems in software development.
